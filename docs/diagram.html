@@ -1,0 +1,792 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ZOE · Animated Diagrams</title>
+<style>
+  :root {
+    --bg:#0a0e1a; --panel:#050810; --teal:#5eead4; --green:#34d399; --red:#f87171;
+    --amber:#fbbf24; --blue:#38bdf8; --text:#e2e8f0; --muted:#94a3b8; --border:#1e293b;
+  }
+  * { box-sizing: border-box; }
+  body {
+    background: var(--bg); color: var(--text);
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    margin: 0; padding: 32px 20px 60px; line-height: 1.4;
+  }
+  .header { text-align: center; margin-bottom: 32px; }
+  .header h1 { color: var(--teal); font-size: 22px; letter-spacing: 4px; margin: 0 0 8px; }
+  .header p { color: var(--muted); font-size: 12px; margin: 0; letter-spacing: 1px; }
+  .diagram {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 24px;
+    margin: 28px auto;
+    max-width: 920px;
+    position: relative;
+    overflow: hidden;
+  }
+  .diagram::before {
+    content: "";
+    position: absolute; inset: 0;
+    background: radial-gradient(ellipse at 50% 0%, rgba(94,234,212,0.07), transparent 65%);
+    pointer-events: none;
+  }
+  .diagram h2 {
+    color: var(--teal); font-size: 12px; margin: 0 0 20px; padding-bottom: 10px;
+    border-bottom: 1px solid var(--border); letter-spacing: 2px;
+    text-transform: uppercase; position: relative; z-index: 1;
+  }
+  .diagram h2 .sub {
+    color: var(--muted); font-weight: normal; margin-left: 12px;
+    text-transform: none; letter-spacing: 0.5px;
+  }
+  svg { display: block; margin: 0 auto; max-width: 100%; height: auto; position: relative; z-index: 1; }
+  .caption {
+    color: var(--muted); font-size: 11px; text-align: center;
+    margin-top: 16px; letter-spacing: 0.5px; position: relative; z-index: 1;
+  }
+
+  @keyframes flow { to { stroke-dashoffset: -18; } }
+  @keyframes flow-fast { to { stroke-dashoffset: -14; } }
+  @keyframes flow-red { to { stroke-dashoffset: -16; } }
+  @keyframes pulse { 0%,100% { opacity: 1; } 50% { opacity: 0.5; } }
+  @keyframes pulse-soft { 0%,100% { opacity: 1; } 50% { opacity: 0.72; } }
+  @keyframes blink { 0%,100% { opacity: 1; } 50% { opacity: 0.25; } }
+  @keyframes float { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-3px); } }
+  @keyframes dash-in { from { stroke-dashoffset: 1000; } to { stroke-dashoffset: 0; } }
+
+  .flow { stroke-dasharray: 8 10; animation: flow 1s linear infinite; }
+  .flow-fast { stroke-dasharray: 6 8; animation: flow-fast 0.55s linear infinite; }
+  .flow-slow { stroke-dasharray: 6 12; animation: flow 1.6s linear infinite; }
+  .red-flow { stroke-dasharray: 4 8; animation: flow-red 1.2s linear infinite; }
+  .pulse { animation: pulse 2s ease-in-out infinite; }
+  .pulse-soft { animation: pulse-soft 2.6s ease-in-out infinite; }
+  .blink { animation: blink 0.9s ease-in-out infinite; }
+  .float { animation: float 3s ease-in-out infinite; }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <h1>◈ ZERO-ORIGIN-EDGE</h1>
+  <p>1,000,000+ req/s · $0/month · forever</p>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════════════════ -->
+<!-- §2 · MASTER SYSTEM DESIGN                                          -->
+<!-- ═══════════════════════════════════════════════════════════════════ -->
+<div class="diagram">
+  <h2>§2 · Master System Design <span class="sub">4 layers · 1 absent · 1 infinite</span></h2>
+  <svg viewBox="0 0 800 680" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+      <marker id="ah-teal" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+        <path d="M0,0 L10,5 L0,10 z" fill="#5eead4"/>
+      </marker>
+      <marker id="ah-green" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+        <path d="M0,0 L10,5 L0,10 z" fill="#34d399"/>
+      </marker>
+      <marker id="ah-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+        <path d="M0,0 L10,5 L0,10 z" fill="#f87171"/>
+      </marker>
+    </defs>
+
+    <text x="10" y="28" fill="#94a3b8" font-size="10" letter-spacing="1.5">👥 LAYER 1 · USERS · 1M+ req/s</text>
+    <text x="10" y="218" fill="#38bdf8" font-size="10" letter-spacing="1.5">🌍 LAYER 2 · EDGE · 300+ PoPs · $0</text>
+    <text x="10" y="408" fill="#f87171" font-size="10" letter-spacing="1.5">❌ LAYER 3 · ORIGIN · DOES NOT EXIST</text>
+    <text x="10" y="558" fill="#34d399" font-size="10" letter-spacing="1.5">💻 LAYER 4 · CLIENT · THE REAL APP</text>
+
+    <!-- Users -->
+    <g class="pulse-soft">
+      <rect x="60" y="48" width="160" height="70" rx="10" fill="#0f172a" stroke="#5eead4" stroke-width="1.5"/>
+      <text x="140" y="78" text-anchor="middle" fill="#5eead4" font-size="13" font-weight="bold">👤 User A</text>
+      <text x="140" y="100" text-anchor="middle" fill="#94a3b8" font-size="10">Berlin · HTTPS</text>
+    </g>
+    <g class="pulse-soft" style="animation-delay: .35s">
+      <rect x="320" y="48" width="160" height="70" rx="10" fill="#0f172a" stroke="#5eead4" stroke-width="1.5"/>
+      <text x="400" y="78" text-anchor="middle" fill="#5eead4" font-size="13" font-weight="bold">👤 User B</text>
+      <text x="400" y="100" text-anchor="middle" fill="#94a3b8" font-size="10">Tokyo · HTTPS</text>
+    </g>
+    <g class="pulse-soft" style="animation-delay: .7s">
+      <rect x="580" y="48" width="160" height="70" rx="10" fill="#0f172a" stroke="#5eead4" stroke-width="1.5"/>
+      <text x="660" y="78" text-anchor="middle" fill="#5eead4" font-size="13" font-weight="bold">👤 User C</text>
+      <text x="660" y="100" text-anchor="middle" fill="#94a3b8" font-size="10">São Paulo · HTTPS</text>
+    </g>
+
+    <!-- Edge PoPs -->
+    <g>
+      <rect x="60" y="238" width="160" height="72" rx="10" fill="#111827" stroke="#38bdf8" stroke-width="1.5"/>
+      <text x="140" y="264" text-anchor="middle" fill="#38bdf8" font-size="12" font-weight="bold">🌐 Frankfurt</text>
+      <text x="140" y="282" text-anchor="middle" fill="#94a3b8" font-size="10">cache · RAM · 5ms</text>
+      <text x="140" y="300" text-anchor="middle" fill="#34d399" font-size="9">HIT · 99.99%</text>
+    </g>
+    <g>
+      <rect x="320" y="238" width="160" height="72" rx="10" fill="#111827" stroke="#38bdf8" stroke-width="1.5"/>
+      <text x="400" y="264" text-anchor="middle" fill="#38bdf8" font-size="12" font-weight="bold">🌐 Tokyo</text>
+      <text x="400" y="282" text-anchor="middle" fill="#94a3b8" font-size="10">cache · RAM · 8ms</text>
+      <text x="400" y="300" text-anchor="middle" fill="#34d399" font-size="9">HIT · 99.99%</text>
+    </g>
+    <g>
+      <rect x="580" y="238" width="160" height="72" rx="10" fill="#111827" stroke="#38bdf8" stroke-width="1.5"/>
+      <text x="660" y="264" text-anchor="middle" fill="#38bdf8" font-size="12" font-weight="bold">🌐 São Paulo</text>
+      <text x="660" y="282" text-anchor="middle" fill="#94a3b8" font-size="10">cache · RAM · 12ms</text>
+      <text x="660" y="300" text-anchor="middle" fill="#34d399" font-size="9">HIT · 99.99%</text>
+    </g>
+
+    <!-- Origin absent -->
+    <g>
+      <rect x="240" y="428" width="320" height="72" rx="10" fill="#1e293b" stroke="#f87171" stroke-width="2" stroke-dasharray="8 5"/>
+      <text x="400" y="456" text-anchor="middle" fill="#f87171" font-size="14" font-weight="bold">✕ NO ORIGIN SERVER</text>
+      <text x="400" y="478" text-anchor="middle" fill="#f87171" font-size="10" opacity="0.85">no DB · no compute · no bill</text>
+    </g>
+
+    <!-- Client -->
+    <g>
+      <rect x="140" y="590" width="520" height="80" rx="10" fill="#0f172a" stroke="#34d399" stroke-width="1.5"/>
+      <text x="400" y="615" text-anchor="middle" fill="#34d399" font-size="13" font-weight="bold">💻 CLIENT · 14 KB gzipped</text>
+      <text x="400" y="637" text-anchor="middle" fill="#94a3b8" font-size="10">localStorage · IndexedDB · URL fragment · PNG tEXt · Service Worker</text>
+      <text x="400" y="658" text-anchor="middle" fill="#34d399" font-size="9">← ALL STATE LIVES HERE</text>
+    </g>
+
+    <!-- User→Edge -->
+    <path d="M140,118 L140,238" stroke="#5eead4" stroke-width="2" fill="none" marker-end="url(#ah-teal)" class="flow-fast"/>
+    <path d="M400,118 L400,238" stroke="#5eead4" stroke-width="2" fill="none" marker-end="url(#ah-teal)" class="flow-fast"/>
+    <path d="M660,118 L660,238" stroke="#5eead4" stroke-width="2" fill="none" marker-end="url(#ah-teal)" class="flow-fast"/>
+
+    <!-- Edge→Origin (blocked) -->
+    <path d="M180,310 L280,428" stroke="#f87171" stroke-width="1.5" fill="none" stroke-dasharray="4 8" opacity="0.6" class="red-flow"/>
+    <path d="M400,310 L400,428" stroke="#f87171" stroke-width="1.5" fill="none" stroke-dasharray="4 8" opacity="0.6" class="red-flow"/>
+    <path d="M620,310 L520,428" stroke="#f87171" stroke-width="1.5" fill="none" stroke-dasharray="4 8" opacity="0.6" class="red-flow"/>
+    <text x="230" y="378" fill="#f87171" font-size="17" font-weight="bold" class="blink">✕</text>
+    <text x="400" y="378" fill="#f87171" font-size="17" font-weight="bold" class="blink">✕</text>
+    <text x="570" y="378" fill="#f87171" font-size="17" font-weight="bold" class="blink">✕</text>
+    <text x="400" y="398" text-anchor="middle" fill="#f87171" font-size="9" opacity="0.75">never fetched</text>
+
+    <!-- Edge→Client -->
+    <path d="M140,310 L140,590" stroke="#34d399" stroke-width="2" fill="none" marker-end="url(#ah-green)" class="flow"/>
+    <path d="M400,310 L400,590" stroke="#34d399" stroke-width="2" fill="none" marker-end="url(#ah-green)" class="flow"/>
+    <path d="M660,310 L660,590" stroke="#34d399" stroke-width="2" fill="none" marker-end="url(#ah-green)" class="flow"/>
+
+    <text x="152" y="470" fill="#34d399" font-size="9">cached 14 KB</text>
+    <text x="412" y="470" fill="#34d399" font-size="9">cached 14 KB</text>
+    <text x="672" y="470" fill="#34d399" font-size="9">cached 14 KB</text>
+  </svg>
+  <p class="caption">Every request hits the edge cache. The origin is never contacted. The client carries all state.</p>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════════════════ -->
+<!-- §3 · REQUEST LIFECYCLE — SEQUENCE                                  -->
+<!-- ═══════════════════════════════════════════════════════════════════ -->
+<div class="diagram">
+  <h2>§3 · Request Lifecycle <span class="sub">sequence · cache HIT vs MISS</span></h2>
+  <svg viewBox="0 0 800 560" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+      <marker id="ah-teal-s" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+        <path d="M0,0 L10,5 L0,10 z" fill="#5eead4"/>
+      </marker>
+      <marker id="ah-green-s" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+        <path d="M0,0 L10,5 L0,10 z" fill="#34d399"/>
+      </marker>
+      <marker id="ah-amber-s" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+        <path d="M0,0 L10,5 L0,10 z" fill="#fbbf24"/>
+      </marker>
+    </defs>
+
+    <!-- Lifelines -->
+    <line x1="120" y1="90" x2="120" y2="520" stroke="#5eead4" stroke-width="1" stroke-dasharray="4 4" opacity="0.5"/>
+    <line x1="400" y1="90" x2="400" y2="520" stroke="#38bdf8" stroke-width="1" stroke-dasharray="4 4" opacity="0.5"/>
+    <line x1="680" y1="90" x2="680" y2="520" stroke="#f87171" stroke-width="1" stroke-dasharray="4 4" opacity="0.4"/>
+
+    <!-- Actors -->
+    <rect x="60" y="30" width="120" height="46" rx="9" fill="#0f172a" stroke="#5eead4" stroke-width="1.5"/>
+    <text x="120" y="50" text-anchor="middle" fill="#5eead4" font-size="12" font-weight="bold">👤 User</text>
+    <text x="120" y="66" text-anchor="middle" fill="#94a3b8" font-size="9">Browser</text>
+
+    <rect x="340" y="30" width="120" height="46" rx="9" fill="#111827" stroke="#38bdf8" stroke-width="1.5"/>
+    <text x="400" y="50" text-anchor="middle" fill="#38bdf8" font-size="12" font-weight="bold">🌐 Edge PoP</text>
+    <text x="400" y="66" text-anchor="middle" fill="#94a3b8" font-size="9">nearest</text>
+
+    <rect x="620" y="30" width="120" height="46" rx="9" fill="#1e293b" stroke="#f87171" stroke-width="1.5" stroke-dasharray="5 4"/>
+    <text x="680" y="50" text-anchor="middle" fill="#f87171" font-size="12" font-weight="bold">✕ Origin</text>
+    <text x="680" y="66" text-anchor="middle" fill="#f87171" font-size="9">DOES NOT EXIST</text>
+
+    <!-- Message 1: User → Edge -->
+    <path d="M120,108 L395,108" stroke="#5eead4" stroke-width="2" fill="none" marker-end="url(#ah-teal-s)" class="flow-fast"/>
+    <text x="258" y="100" text-anchor="middle" fill="#5eead4" font-size="10">GET /index.html</text>
+    <text x="258" y="126" text-anchor="middle" fill="#94a3b8" font-size="9">Accept-Encoding: br</text>
+
+    <!-- Cache lookup note -->
+    <rect x="320" y="140" width="160" height="34" rx="7" fill="#0f172a" stroke="#38bdf8" stroke-dasharray="2 3"/>
+    <text x="400" y="161" text-anchor="middle" fill="#38bdf8" font-size="10">🔍 Cache lookup in RAM</text>
+
+    <!-- HIT branch -->
+    <rect x="120" y="194" width="560" height="1.5" fill="#1e293b"/>
+    <text x="400" y="190" text-anchor="middle" fill="#34d399" font-size="10" letter-spacing="1">◈ CACHE HIT · 99.99%</text>
+
+    <path d="M400,220 L125,220" stroke="#34d399" stroke-width="2.5" fill="none" marker-end="url(#ah-green-s)" class="flow-fast"/>
+    <text x="262" y="212" text-anchor="middle" fill="#34d399" font-size="11" font-weight="bold">200 OK · 14 KB · 5 ms · $0</text>
+    <text x="262" y="238" text-anchor="middle" fill="#94a3b8" font-size="9">Origin fetches: 0</text>
+
+    <!-- MISS branch -->
+    <rect x="120" y="262" width="560" height="1.5" fill="#1e293b"/>
+    <text x="400" y="258" text-anchor="middle" fill="#fbbf24" font-size="10" letter-spacing="1">◈ CACHE MISS · ~0.0001%</text>
+    <text x="400" y="282" text-anchor="middle" fill="#94a3b8" font-size="9">first request per PoP per version</text>
+
+    <path d="M400,308 L675,308" stroke="#fbbf24" stroke-width="1.5" fill="none" stroke-dasharray="4 4" marker-end="url(#ah-amber-s)"/>
+    <text x="540" y="300" text-anchor="middle" fill="#fbbf24" font-size="10">HEAD (once per version)</text>
+
+    <path d="M680,336 L405,336" stroke="#fbbf24" stroke-width="1.5" fill="none" stroke-dasharray="4 4" marker-end="url(#ah-teal-s)"/>
+    <text x="540" y="328" text-anchor="middle" fill="#fbbf24" font-size="10">200 · 14 KB · fetched once</text>
+
+    <rect x="320" y="356" width="160" height="34" rx="7" fill="#0f172a" stroke="#38bdf8" stroke-dasharray="2 3"/>
+    <text x="400" y="377" text-anchor="middle" fill="#38bdf8" font-size="10">💾 Store in RAM · TTL 1 year</text>
+
+    <path d="M400,412 L125,412" stroke="#34d399" stroke-width="2" fill="none" marker-end="url(#ah-green-s)" class="flow"/>
+    <text x="262" y="404" text-anchor="middle" fill="#34d399" font-size="10">200 OK · cold (still 5–40 ms)</text>
+
+    <!-- Summary card -->
+    <rect x="160" y="448" width="480" height="80" rx="12" fill="#0f172a" stroke="#34d399" stroke-width="1.5"/>
+    <text x="400" y="474" text-anchor="middle" fill="#34d399" font-size="13" font-weight="bold">Total origin load at 1M req/s: 300 requests</text>
+    <text x="400" y="494" text-anchor="middle" fill="#34d399" font-size="11">then 0 requests forever</text>
+    <text x="400" y="514" text-anchor="middle" fill="#94a3b8" font-size="10">Cache hit ratio: 99.99999988%</text>
+  </svg>
+  <p class="caption">Both cache-hit and cache-miss paths cost $0. Origin load is a rounding error.</p>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════════════════ -->
+<!-- §4 · THE MATH — 1M req/s BREAKDOWN                                 -->
+<!-- ═══════════════════════════════════════════════════════════════════ -->
+<div class="diagram">
+  <h2>§4 · The Math — 1M req/s Breakdown <span class="sub">six numbers that matter</span></h2>
+  <svg viewBox="0 0 800 660" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+      <marker id="ah-teal-m" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+        <path d="M0,0 L10,5 L0,10 z" fill="#5eead4"/>
+      </marker>
+    </defs>
+
+    <!-- Step 1 -->
+    <g class="pulse-soft">
+      <rect x="200" y="16" width="400" height="44" rx="9" fill="#111827" stroke="#fbbf24" stroke-width="1.5"/>
+      <text x="400" y="43" text-anchor="middle" fill="#fbbf24" font-size="13" font-weight="bold">1,000,000 req/s sustained</text>
+    </g>
+    <path d="M400,60 L400,80" stroke="#5eead4" stroke-width="2" marker-end="url(#ah-teal-m)" class="flow-fast"/>
+
+    <!-- Step 2 -->
+    <g class="pulse-soft" style="animation-delay:.2s">
+      <rect x="200" y="82" width="400" height="44" rx="9" fill="#0f172a" stroke="#5eead4" stroke-width="1.5"/>
+      <text x="400" y="109" text-anchor="middle" fill="#5eead4" font-size="12">× 86,400 sec/day</text>
+    </g>
+    <path d="M400,126 L400,146" stroke="#5eead4" stroke-width="2" marker-end="url(#ah-teal-m)" class="flow-fast"/>
+
+    <!-- Step 3 -->
+    <g class="pulse-soft" style="animation-delay:.4s">
+      <rect x="200" y="148" width="400" height="44" rx="9" fill="#0f172a" stroke="#5eead4" stroke-width="1.5"/>
+      <text x="400" y="175" text-anchor="middle" fill="#5eead4" font-size="12">= 86.4 billion req/day</text>
+    </g>
+    <path d="M400,192 L400,212" stroke="#5eead4" stroke-width="2" marker-end="url(#ah-teal-m)" class="flow-fast"/>
+
+    <!-- Step 4 -->
+    <g class="pulse-soft" style="animation-delay:.6s">
+      <rect x="200" y="214" width="400" height="44" rx="9" fill="#0f172a" stroke="#38bdf8" stroke-width="1.5"/>
+      <text x="400" y="241" text-anchor="middle" fill="#38bdf8" font-size="12">= 2.59 trillion req/month</text>
+    </g>
+    <path d="M400,258 L400,278" stroke="#5eead4" stroke-width="2" marker-end="url(#ah-teal-m)" class="flow-fast"/>
+
+    <!-- Step 5 -->
+    <g class="pulse-soft" style="animation-delay:.8s">
+      <rect x="200" y="280" width="400" height="44" rx="9" fill="#0f172a" stroke="#38bdf8" stroke-width="1.5"/>
+      <text x="400" y="307" text-anchor="middle" fill="#38bdf8" font-size="12">× 14 KB = 14 GB/s · 112 Gbps</text>
+    </g>
+    <path d="M400,324 L400,344" stroke="#5eead4" stroke-width="2" marker-end="url(#ah-teal-m)" class="flow-fast"/>
+
+    <!-- Step 6 -->
+    <g class="pulse-soft" style="animation-delay:1s">
+      <rect x="200" y="346" width="400" height="44" rx="9" fill="#0f172a" stroke="#38bdf8" stroke-width="1.5"/>
+      <text x="400" y="373" text-anchor="middle" fill="#38bdf8" font-size="12">÷ 300 PoPs = 373 Mbps each</text>
+    </g>
+    <path d="M400,390 L400,410" stroke="#5eead4" stroke-width="2" marker-end="url(#ah-teal-m)" class="flow-fast"/>
+
+    <!-- Step 7 -->
+    <g class="pulse-soft" style="animation-delay:1.2s">
+      <rect x="200" y="412" width="400" height="44" rx="9" fill="#0f172a" stroke="#38bdf8" stroke-width="1.5"/>
+      <text x="400" y="439" text-anchor="middle" fill="#38bdf8" font-size="12">= 3,333 req/s per PoP</text>
+    </g>
+    <path d="M400,456 L400,476" stroke="#5eead4" stroke-width="2" marker-end="url(#ah-teal-m)" class="flow-fast"/>
+
+    <!-- Step 8 -->
+    <g class="pulse-soft" style="animation-delay:1.4s">
+      <rect x="200" y="478" width="400" height="44" rx="9" fill="#0f172a" stroke="#94a3b8" stroke-width="1.5"/>
+      <text x="400" y="505" text-anchor="middle" fill="#e2e8f0" font-size="12">PoP capacity: 100+ Gbps · 50,000+ req/s</text>
+    </g>
+    <path d="M400,522 L400,542" stroke="#5eead4" stroke-width="2" marker-end="url(#ah-teal-m)" class="flow-fast"/>
+
+    <!-- Step 9: verdict -->
+    <g class="pulse">
+      <rect x="180" y="544" width="440" height="46" rx="10" fill="#0f172a" stroke="#34d399" stroke-width="2"/>
+      <text x="400" y="566" text-anchor="middle" fill="#34d399" font-size="13" font-weight="bold">✅ PoP utilization: 0.37% of capacity</text>
+      <text x="400" y="583" text-anchor="middle" fill="#34d399" font-size="10">plenty of headroom · 15× burst</text>
+    </g>
+
+    <!-- Side callouts -->
+    <text x="30" y="290" fill="#fbbf24" font-size="10" letter-spacing="1">◈ 112 Gbps sustained</text>
+    <text x="30" y="306" fill="#94a3b8" font-size="9">= 0.37% of one PoP</text>
+    <text x="640" y="290" fill="#34d399" font-size="10" letter-spacing="1">◈ 300 PoPs = 15M burst</text>
+    <text x="640" y="306" fill="#94a3b8" font-size="9">$0/month</text>
+  </svg>
+  <p class="caption">The CDN is not stressed. 1M req/s is 0.37% of a single PoP's capacity.</p>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════════════════ -->
+<!-- §6 · MULTI-CDN FAILOVER                                            -->
+<!-- ═══════════════════════════════════════════════════════════════════ -->
+<div class="diagram">
+  <h2>§6 · Multi-CDN Failover <span class="sub">the honest insurance</span></h2>
+  <svg viewBox="0 0 800 480" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+      <marker id="ah-green-f" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+        <path d="M0,0 L10,5 L0,10 z" fill="#34d399"/>
+      </marker>
+      <marker id="ah-amber-f" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+        <path d="M0,0 L10,5 L0,10 z" fill="#fbbf24"/>
+      </marker>
+      <marker id="ah-red-f" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+        <path d="M0,0 L10,5 L0,10 z" fill="#f87171"/>
+      </marker>
+    </defs>
+
+    <!-- Request -->
+    <rect x="20" y="16" width="140" height="44" rx="9" fill="#0f172a" stroke="#5eead4" stroke-width="1.5"/>
+    <text x="90" y="43" text-anchor="middle" fill="#5eead4" font-size="12" font-weight="bold">User request</text>
+    <path d="M160,38 L220,38" stroke="#5eead4" stroke-width="2" marker-end="url(#ah-green-f)" class="flow-fast"/>
+
+    <!-- Primary -->
+    <rect x="228" y="10" width="200" height="56" rx="10" fill="#0f172a" stroke="#34d399" stroke-width="2"/>
+    <text x="328" y="34" text-anchor="middle" fill="#34d399" font-size="12" font-weight="bold">☁ Cloudflare</text>
+    <text x="328" y="52" text-anchor="middle" fill="#94a3b8" font-size="9">unlimited BW · 99.999%</text>
+    <text x="328" y="64" text-anchor="middle" fill="#34d399" font-size="8">1M+ req/s · $0</text>
+
+    <path d="M432,38 L470,38" stroke="#34d399" stroke-width="2" marker-end="url(#ah-green-f)" class="flow"/>
+    <rect x="476" y="10" width="140" height="56" rx="10" fill="#0f172a" stroke="#34d399" stroke-width="1.5"/>
+    <text x="546" y="34" text-anchor="middle" fill="#34d399" font-size="12" font-weight="bold">✅ FULL CAPACITY</text>
+    <text x="546" y="52" text-anchor="middle" fill="#94a3b8" font-size="9">1M+ req/s sustained</text>
+
+    <!-- Fail arrow -->
+    <path d="M328,70 L328,92" stroke="#f87171" stroke-width="1.5" stroke-dasharray="4 4" marker-end="url(#ah-red-f)"/>
+    <text x="338" y="86" fill="#f87171" font-size="9">☠ down</text>
+
+    <!-- Secondary -->
+    <rect x="228" y="96" width="200" height="50" rx="9" fill="#111827" stroke="#fbbf24" stroke-width="1.5"/>
+    <text x="328" y="118" text-anchor="middle" fill="#fbbf24" font-size="11" font-weight="bold">☁ Fastly</text>
+    <text x="328" y="134" text-anchor="middle" fill="#94a3b8" font-size="9">~50 req/s burst · 1 TB/mo</text>
+
+    <path d="M432,120 L470,120" stroke="#fbbf24" stroke-width="1.5" marker-end="url(#ah-amber-f)" class="flow-slow"/>
+    <rect x="476" y="96" width="140" height="50" rx="9" fill="#0f172a" stroke="#fbbf24" stroke-width="1.5"/>
+    <text x="546" y="118" text-anchor="middle" fill="#fbbf24" font-size="11" font-weight="bold">⚠ DEGRADED</text>
+    <text x="546" y="134" text-anchor="middle" fill="#94a3b8" font-size="9">~50 req/s</text>
+
+    <path d="M328,150 L328,172" stroke="#f87171" stroke-width="1.5" stroke-dasharray="4 4" marker-end="url(#ah-red-f)"/>
+    <text x="338" y="166" fill="#f87171" font-size="9">☠ down</text>
+
+    <!-- Tertiary -->
+    <rect x="228" y="176" width="200" height="50" rx="9" fill="#111827" stroke="#fbbf24" stroke-width="1.5"/>
+    <text x="328" y="198" text-anchor="middle" fill="#fbbf24" font-size="11" font-weight="bold">☁ Bunny.net</text>
+    <text x="328" y="214" text-anchor="middle" fill="#94a3b8" font-size="9">~200 req/s · 1 TB/mo</text>
+
+    <path d="M432,200 L470,200" stroke="#fbbf24" stroke-width="1.5" marker-end="url(#ah-amber-f)" class="flow-slow"/>
+    <rect x="476" y="176" width="140" height="50" rx="9" fill="#0f172a" stroke="#fbbf24" stroke-width="1.5"/>
+    <text x="546" y="198" text-anchor="middle" fill="#fbbf24" font-size="11" font-weight="bold">⚠ DEGRADED</text>
+    <text x="546" y="214" text-anchor="middle" fill="#94a3b8" font-size="9">~200 req/s</text>
+
+    <path d="M328,230 L328,252" stroke="#f87171" stroke-width="1.5" stroke-dasharray="4 4" marker-end="url(#ah-red-f)"/>
+    <text x="338" y="246" fill="#f87171" font-size="9">☠ down</text>
+
+    <!-- Last resort -->
+    <rect x="228" y="256" width="200" height="50" rx="9" fill="#111827" stroke="#f87171" stroke-width="1.5"/>
+    <text x="328" y="278" text-anchor="middle" fill="#f87171" font-size="11" font-weight="bold">☁ GitHub Pages</text>
+    <text x="328" y="294" text-anchor="middle" fill="#94a3b8" font-size="9">~1,000 req/s · 100 GB/mo</text>
+
+    <path d="M432,280 L470,280" stroke="#f87171" stroke-width="1.5" marker-end="url(#ah-red-f)" class="flow-slow"/>
+    <rect x="476" y="256" width="140" height="50" rx="9" fill="#0f172a" stroke="#f87171" stroke-width="1.5"/>
+    <text x="546" y="278" text-anchor="middle" fill="#f87171" font-size="11" font-weight="bold">⚠ LAST RESORT</text>
+    <text x="546" y="294" text-anchor="middle" fill="#94a3b8" font-size="9">rate limited</text>
+
+    <!-- Honest summary -->
+    <rect x="20" y="336" width="760" height="124" rx="12" fill="#0f172a" stroke="#fbbf24" stroke-width="1.5" stroke-dasharray="6 4"/>
+    <text x="400" y="360" text-anchor="middle" fill="#fbbf24" font-size="12" font-weight="bold">⚠ HONEST CLAIM</text>
+    <text x="400" y="382" text-anchor="middle" fill="#e2e8f0" font-size="11">Normal: Cloudflare handles 1M req/s at $0 ✅</text>
+    <text x="400" y="400" text-anchor="middle" fill="#e2e8f0" font-size="11">Cloudflare down: cascades to ~1,000 req/s ⚠️</text>
+    <text x="400" y="418" text-anchor="middle" fill="#94a3b8" font-size="10">Brief outage resilience ✓ · full replacement ✗</text>
+    <text x="400" y="440" text-anchor="middle" fill="#94a3b8" font-size="10" font-style="italic">MIT license → forkable, self-hostable, no vendor lock-in</text>
+  </svg>
+  <p class="caption">Multi-CDN gives brief outage resilience, not full 1M req/s replacement.</p>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════════════════ -->
+<!-- §8 · ZERO-ORIGIN ARCHITECTURE                                      -->
+<!-- ═══════════════════════════════════════════════════════════════════ -->
+<div class="diagram">
+  <h2>§8 · Zero-Origin Architecture <span class="sub">the absence as a feature</span></h2>
+  <svg viewBox="0 0 800 440" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+      <marker id="ah-teal-z" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+        <path d="M0,0 L10,5 L0,10 z" fill="#34d399"/>
+      </marker>
+    </defs>
+
+    <text x="40" y="20" fill="#f87171" font-size="11" letter-spacing="2">❌ WHAT DOES NOT EXIST</text>
+    <text x="440" y="20" fill="#34d399" font-size="11" letter-spacing="2">✅ WHAT THAT GIVES YOU</text>
+
+    <!-- Left: absent things -->
+    <g class="pulse-soft">
+      <rect x="40" y="36" width="170" height="40" rx="7" fill="#1e293b" stroke="#f87171" stroke-width="1.5" stroke-dasharray="5 3"/>
+      <text x="125" y="54" text-anchor="middle" fill="#f87171" font-size="11">✕ No server</text>
+      <text x="125" y="68" text-anchor="middle" fill="#94a3b8" font-size="9">to patch</text>
+    </g>
+    <g class="pulse-soft" style="animation-delay:.2s">
+      <rect x="40" y="84" width="170" height="40" rx="7" fill="#1e293b" stroke="#f87171" stroke-width="1.5" stroke-dasharray="5 3"/>
+      <text x="125" y="102" text-anchor="middle" fill="#f87171" font-size="11">✕ No database</text>
+      <text x="125" y="116" text-anchor="middle" fill="#94a3b8" font-size="9">to back up</text>
+    </g>
+    <g class="pulse-soft" style="animation-delay:.4s">
+      <rect x="40" y="132" width="170" height="40" rx="7" fill="#1e293b" stroke="#f87171" stroke-width="1.5" stroke-dasharray="5 3"/>
+      <text x="125" y="150" text-anchor="middle" fill="#f87171" font-size="11">✕ No queue</text>
+      <text x="125" y="164" text-anchor="middle" fill="#94a3b8" font-size="9">to drain</text>
+    </g>
+    <g class="pulse-soft" style="animation-delay:.6s">
+      <rect x="40" y="180" width="170" height="40" rx="7" fill="#1e293b" stroke="#f87171" stroke-width="1.5" stroke-dasharray="5 3"/>
+      <text x="125" y="198" text-anchor="middle" fill="#f87171" font-size="11">✕ No cache cluster</text>
+      <text x="125" y="212" text-anchor="middle" fill="#94a3b8" font-size="9">CDN is the cache</text>
+    </g>
+    <g class="pulse-soft" style="animation-delay:.8s">
+      <rect x="40" y="228" width="170" height="40" rx="7" fill="#1e293b" stroke="#f87171" stroke-width="1.5" stroke-dasharray="5 3"/>
+      <text x="125" y="246" text-anchor="middle" fill="#f87171" font-size="11">✕ No auth system</text>
+      <text x="125" y="260" text-anchor="middle" fill="#94a3b8" font-size="9">URL is the capability</text>
+    </g>
+    <g class="pulse-soft" style="animation-delay:1s">
+      <rect x="40" y="276" width="170" height="40" rx="7" fill="#1e293b" stroke="#f87171" stroke-width="1.5" stroke-dasharray="5 3"/>
+      <text x="125" y="294" text-anchor="middle" fill="#f87171" font-size="11">✕ No billing</text>
+      <text x="125" y="308" text-anchor="middle" fill="#94a3b8" font-size="9">$0 to pay</text>
+    </g>
+    <g class="pulse-soft" style="animation-delay:1.2s">
+      <rect x="40" y="324" width="170" height="40" rx="7" fill="#1e293b" stroke="#f87171" stroke-width="1.5" stroke-dasharray="5 3"/>
+      <text x="125" y="342" text-anchor="middle" fill="#f87171" font-size="11">✕ No scaling config</text>
+      <text x="125" y="356" text-anchor="middle" fill="#94a3b8" font-size="9">BGP handles it</text>
+    </g>
+    <g class="pulse-soft" style="animation-delay:1.4s">
+      <rect x="40" y="372" width="170" height="40" rx="7" fill="#1e293b" stroke="#f87171" stroke-width="1.5" stroke-dasharray="5 3"/>
+      <text x="125" y="390" text-anchor="middle" fill="#f87171" font-size="11">✕ No ops staff</text>
+      <text x="125" y="404" text-anchor="middle" fill="#94a3b8" font-size="9">no pager</text>
+    </g>
+
+    <!-- Arrows -->
+    <path d="M215,56 L435,56" stroke="#34d399" stroke-width="1.5" stroke-dasharray="3 5" marker-end="url(#ah-teal-z)" class="flow"/>
+    <path d="M215,104 L435,104" stroke="#34d399" stroke-width="1.5" stroke-dasharray="3 5" marker-end="url(#ah-teal-z)" class="flow"/>
+    <path d="M215,152 L435,152" stroke="#34d399" stroke-width="1.5" stroke-dasharray="3 5" marker-end="url(#ah-teal-z)" class="flow"/>
+    <path d="M215,200 L435,200" stroke="#34d399" stroke-width="1.5" stroke-dasharray="3 5" marker-end="url(#ah-teal-z)" class="flow"/>
+    <path d="M215,248 L435,248" stroke="#34d399" stroke-width="1.5" stroke-dasharray="3 5" marker-end="url(#ah-teal-z)" class="flow"/>
+    <path d="M215,296 L435,296" stroke="#34d399" stroke-width="1.5" stroke-dasharray="3 5" marker-end="url(#ah-teal-z)" class="flow"/>
+    <path d="M215,344 L435,344" stroke="#34d399" stroke-width="1.5" stroke-dasharray="3 5" marker-end="url(#ah-teal-z)" class="flow"/>
+    <path d="M215,392 L435,392" stroke="#34d399" stroke-width="1.5" stroke-dasharray="3 5" marker-end="url(#ah-teal-z)" class="flow"/>
+
+    <!-- Right: consequences -->
+    <g class="pulse">
+      <rect x="440" y="36" width="320" height="40" rx="7" fill="#0f172a" stroke="#34d399" stroke-width="1.5"/>
+      <text x="600" y="61" text-anchor="middle" fill="#34d399" font-size="12" font-weight="bold">Zero downtime</text>
+    </g>
+    <g class="pulse" style="animation-delay:.2s">
+      <rect x="440" y="84" width="320" height="40" rx="7" fill="#0f172a" stroke="#34d399" stroke-width="1.5"/>
+      <text x="600" y="109" text-anchor="middle" fill="#34d399" font-size="12" font-weight="bold">Zero data loss</text>
+    </g>
+    <g class="pulse" style="animation-delay:.4s">
+      <rect x="440" y="132" width="320" height="40" rx="7" fill="#0f172a" stroke="#34d399" stroke-width="1.5"/>
+      <text x="600" y="157" text-anchor="middle" fill="#34d399" font-size="12" font-weight="bold">Zero breach risk</text>
+    </g>
+    <g class="pulse" style="animation-delay:.6s">
+      <rect x="440" y="180" width="320" height="40" rx="7" fill="#0f172a" stroke="#34d399" stroke-width="1.5"/>
+      <text x="600" y="205" text-anchor="middle" fill="#34d399" font-size="12" font-weight="bold">Zero ops cost</text>
+    </g>
+    <g class="pulse" style="animation-delay:.8s">
+      <rect x="440" y="228" width="320" height="40" rx="7" fill="#0f172a" stroke="#34d399" stroke-width="1.5"/>
+      <text x="600" y="253" text-anchor="middle" fill="#34d399" font-size="12" font-weight="bold">Zero scaling work</text>
+    </g>
+    <g class="pulse" style="animation-delay:1s">
+      <rect x="440" y="276" width="320" height="40" rx="7" fill="#0f172a" stroke="#34d399" stroke-width="1.5"/>
+      <text x="600" y="301" text-anchor="middle" fill="#34d399" font-size="12" font-weight="bold">Zero bill</text>
+    </g>
+    <g class="pulse" style="animation-delay:1.2s">
+      <rect x="440" y="324" width="320" height="40" rx="7" fill="#0f172a" stroke="#34d399" stroke-width="1.5"/>
+      <text x="600" y="349" text-anchor="middle" fill="#34d399" font-size="12" font-weight="bold">Zero on-call rotation</text>
+    </g>
+    <g class="pulse" style="animation-delay:1.4s">
+      <rect x="440" y="372" width="320" height="40" rx="7" fill="#0f172a" stroke="#34d399" stroke-width="1.5"/>
+      <text x="600" y="397" text-anchor="middle" fill="#34d399" font-size="12" font-weight="bold">Zero configuration</text>
+    </g>
+  </svg>
+  <p class="caption">Eleven operational concerns. Zero in ZOE. The absence is the feature.</p>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════════════════ -->
+<!-- §9 · COST MODEL — FLAT $0 LINE                                     -->
+<!-- ═══════════════════════════════════════════════════════════════════ -->
+<div class="diagram">
+  <h2>§9 · Cost Model at 1M req/s <span class="sub">the flat-line cost curve</span></h2>
+  <svg viewBox="0 0 800 460" xmlns="http://www.w3.org/2000/svg">
+    <!-- Chart frame -->
+    <line x1="80" y1="380" x2="760" y2="380" stroke="#1e293b" stroke-width="1"/>
+    <line x1="80" y1="60" x2="80" y2="380" stroke="#1e293b" stroke-width="1"/>
+
+    <!-- X labels -->
+    <text x="80" y="400" fill="#94a3b8" font-size="10" text-anchor="middle">1</text>
+    <text x="200" y="400" fill="#94a3b8" font-size="10" text-anchor="middle">1K</text>
+    <text x="320" y="400" fill="#94a3b8" font-size="10" text-anchor="middle">100K</text>
+    <text x="440" y="400" fill="#fbbf24" font-size="10" text-anchor="middle" font-weight="bold">1M</text>
+    <text x="560" y="400" fill="#94a3b8" font-size="10" text-anchor="middle">10M</text>
+    <text x="680" y="400" fill="#94a3b8" font-size="10" text-anchor="middle">100M</text>
+    <text x="420" y="422" fill="#94a3b8" font-size="11" text-anchor="middle">Requests / second</text>
+
+    <!-- Y labels: log-ish scale -->
+    <text x="70" y="372" fill="#94a3b8" font-size="9" text-anchor="end">$20</text>
+    <text x="70" y="310" fill="#94a3b8" font-size="9" text-anchor="end">$200</text>
+    <text x="70" y="250" fill="#94a3b8" font-size="9" text-anchor="end">$2K</text>
+    <text x="70" y="190" fill="#94a3b8" font-size="9" text-anchor="end">$20K</text>
+    <text x="70" y="130" fill="#94a3b8" font-size="9" text-anchor="end">$200K</text>
+    <text x="70" y="70" fill="#94a3b8" font-size="9" text-anchor="end">$2M</text>
+    <text x="20" y="220" fill="#94a3b8" font-size="11" transform="rotate(-90 20 220)" text-anchor="middle">Monthly cost</text>
+
+    <!-- Vertical guide at 1M -->
+    <line x1="440" y1="60" x2="440" y2="380" stroke="#fbbf24" stroke-width="1" stroke-dasharray="4 4" opacity="0.5"/>
+    <text x="440" y="50" text-anchor="middle" fill="#fbbf24" font-size="10" font-weight="bold">1M req/s</text>
+
+    <!-- Traditional line (exponential) -->
+    <path d="M80,370 L200,310 L320,250 L440,190 L560,130 L680,70"
+          stroke="#f87171" stroke-width="3" fill="none" stroke-linejoin="round"/>
+    <path d="M80,370 L200,310 L320,250 L440,190 L560,130 L680,70"
+          stroke="#f87171" stroke-width="7" fill="none" stroke-linejoin="round"
+          stroke-dasharray="1000" stroke-dashoffset="1000" opacity="0.35">
+      <animate attributeName="stroke-dashoffset" from="1000" to="0" dur="2.5s" repeatCount="indefinite"/>
+    </path>
+
+    <!-- ZOE line (flat) -->
+    <path d="M80,375 L760,375" stroke="#34d399" stroke-width="3" fill="none"/>
+    <path d="M80,375 L760,375" stroke="#34d399" stroke-width="7" fill="none"
+          stroke-dasharray="1000" stroke-dashoffset="1000" opacity="0.35">
+      <animate attributeName="stroke-dashoffset" from="1000" to="0" dur="2.5s" repeatCount="indefinite"/>
+    </path>
+
+    <!-- Data points -->
+    <circle cx="440" cy="190" r="6" fill="#f87171" class="pulse"/>
+    <circle cx="440" cy="375" r="6" fill="#34d399" class="pulse"/>
+
+    <!-- Labels -->
+    <text x="460" y="182" fill="#f87171" font-size="11" font-weight="bold">$20,000 / mo</text>
+    <text x="460" y="394" fill="#34d399" font-size="11" font-weight="bold">$0 / mo</text>
+
+    <text x="700" y="62" text-anchor="end" fill="#f87171" font-size="11" font-weight="bold">Traditional</text>
+    <text x="700" y="390" text-anchor="end" fill="#34d399" font-size="11" font-weight="bold">ZOE · $0 forever</text>
+
+    <!-- Legend -->
+    <rect x="560" y="440" width="14" height="4" fill="#f87171"/>
+    <text x="580" y="446" fill="#94a3b8" font-size="10">LB → app → DB</text>
+    <rect x="680" y="440" width="14" height="4" fill="#34d399"/>
+    <text x="700" y="446" fill="#94a3b8" font-size="10">Edge only</text>
+  </svg>
+  <p class="caption">The ZOE line is flat because there is no variable cost — no compute, no bandwidth, no storage to bill.</p>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════════════════ -->
+<!-- §13 · THE 7 SUB-PATTERNS                                           -->
+<!-- ═══════════════════════════════════════════════════════════════════ -->
+<div class="diagram">
+  <h2>§13 · The 7 Sub-Patterns <span class="sub">composition · strict dependency chain</span></h2>
+  <svg viewBox="0 0 800 640" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+      <marker id="ah-teal-p" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+        <path d="M0,0 L10,5 L0,10 z" fill="#5eead4"/>
+      </marker>
+    </defs>
+
+    <!-- 1 -->
+    <g>
+      <rect x="60" y="16" width="680" height="56" rx="10" fill="#0f172a" stroke="#5eead4" stroke-width="1.5"/>
+      <circle cx="90" cy="44" r="14" fill="#111827" stroke="#5eead4"/>
+      <text x="90" y="49" text-anchor="middle" fill="#5eead4" font-size="13" font-weight="bold">1</text>
+      <text x="120" y="40" fill="#5eead4" font-size="13" font-weight="bold">Static-First Delivery</text>
+      <text x="120" y="60" fill="#94a3b8" font-size="10">Every asset is static HTML/JS/CSS — no dynamic rendering, no server-side logic</text>
+    </g>
+    <path d="M400,74 L400,92" stroke="#5eead4" stroke-width="2" marker-end="url(#ah-teal-p)" class="flow-fast"/>
+
+    <!-- 2 -->
+    <g>
+      <rect x="60" y="96" width="680" height="56" rx="10" fill="#0f172a" stroke="#5eead4" stroke-width="1.5"/>
+      <circle cx="90" cy="124" r="14" fill="#111827" stroke="#5eead4"/>
+      <text x="90" y="129" text-anchor="middle" fill="#5eead4" font-size="13" font-weight="bold">2</text>
+      <text x="120" y="120" fill="#5eead4" font-size="13" font-weight="bold">Immutable-First Caching</text>
+      <text x="120" y="140" fill="#94a3b8" font-size="10">Versioned URLs /index-v1.0.1.html · alias pointer /index.html · zero purges ever</text>
+    </g>
+    <path d="M400,154 L400,172" stroke="#5eead4" stroke-width="2" marker-end="url(#ah-teal-p)" class="flow-fast"/>
+
+    <!-- 3 -->
+    <g>
+      <rect x="60" y="176" width="680" height="56" rx="10" fill="#0f172a" stroke="#5eead4" stroke-width="1.5"/>
+      <circle cx="90" cy="204" r="14" fill="#111827" stroke="#5eead4"/>
+      <text x="90" y="209" text-anchor="middle" fill="#5eead4" font-size="13" font-weight="bold">3</text>
+      <text x="120" y="200" fill="#5eead4" font-size="13" font-weight="bold">Long-TTL Caching</text>
+      <text x="120" y="220" fill="#94a3b8" font-size="10">Cache-Control: max-age=31536000, immutable — 1 year in browser, 1 year in CDN</text>
+    </g>
+    <path d="M400,234 L400,252" stroke="#5eead4" stroke-width="2" marker-end="url(#ah-teal-p)" class="flow-fast"/>
+
+    <!-- 4 -->
+    <g>
+      <rect x="60" y="256" width="680" height="56" rx="10" fill="#0f172a" stroke="#38bdf8" stroke-width="1.5"/>
+      <circle cx="90" cy="284" r="14" fill="#111827" stroke="#38bdf8"/>
+      <text x="90" y="289" text-anchor="middle" fill="#38bdf8" font-size="13" font-weight="bold">4</text>
+      <text x="120" y="280" fill="#38bdf8" font-size="13" font-weight="bold">Anycast Routing</text>
+      <text x="120" y="300" fill="#94a3b8" font-size="10">Same IP advertised from 300+ PoPs · BGP picks nearest · failover &lt; 30 s</text>
+    </g>
+    <path d="M400,314 L400,332" stroke="#5eead4" stroke-width="2" marker-end="url(#ah-teal-p)" class="flow-fast"/>
+
+    <!-- 5 -->
+    <g>
+      <rect x="60" y="336" width="680" height="56" rx="10" fill="#0f172a" stroke="#38bdf8" stroke-width="1.5"/>
+      <circle cx="90" cy="364" r="14" fill="#111827" stroke="#38bdf8"/>
+      <text x="90" y="369" text-anchor="middle" fill="#38bdf8" font-size="13" font-weight="bold">5</text>
+      <text x="120" y="360" fill="#38bdf8" font-size="13" font-weight="bold">Multi-CDN Failover</text>
+      <text x="120" y="380" fill="#94a3b8" font-size="10">Cloudflare → Fastly → Bunny → GitHub Pages · degraded, not dead</text>
+    </g>
+    <path d="M400,394 L400,412" stroke="#5eead4" stroke-width="2" marker-end="url(#ah-teal-p)" class="flow-fast"/>
+
+    <!-- 6 -->
+    <g>
+      <rect x="60" y="416" width="680" height="56" rx="10" fill="#0f172a" stroke="#34d399" stroke-width="2"/>
+      <circle cx="90" cy="444" r="14" fill="#111827" stroke="#34d399"/>
+      <text x="90" y="449" text-anchor="middle" fill="#34d399" font-size="13" font-weight="bold">6</text>
+      <text x="120" y="440" fill="#34d399" font-size="13" font-weight="bold">Zero-Origin ★</text>
+      <text x="120" y="460" fill="#94a3b8" font-size="10">No server · no database · no compute · no bill · zero breach risk</text>
+    </g>
+    <path d="M400,474 L400,492" stroke="#5eead4" stroke-width="2" marker-end="url(#ah-teal-p)" class="flow-fast"/>
+
+    <!-- 7 -->
+    <g>
+      <rect x="60" y="496" width="680" height="56" rx="10" fill="#0f172a" stroke="#34d399" stroke-width="1.5"/>
+      <circle cx="90" cy="524" r="14" fill="#111827" stroke="#34d399"/>
+      <text x="90" y="529" text-anchor="middle" fill="#34d399" font-size="13" font-weight="bold">7</text>
+      <text x="120" y="520" fill="#34d399" font-size="13" font-weight="bold">Client-Side State</text>
+      <text x="120" y="540" fill="#94a3b8" font-size="10">localStorage · IndexedDB · URL fragment · PNG tEXt · Service Worker</text>
+    </g>
+
+    <!-- Outcome box -->
+    <rect x="180" y="576" width="440" height="52" rx="10" fill="#0f172a" stroke="#34d399" stroke-width="2" class="pulse"/>
+    <text x="400" y="600" text-anchor="middle" fill="#34d399" font-size="13" font-weight="bold">✅ 1M+ req/s · $0/month · zero ops · zero breach risk</text>
+    <text x="400" y="618" text-anchor="middle" fill="#94a3b8" font-size="10">break any one → the pattern fails</text>
+
+    <!-- Dependency callout -->
+    <text x="760" y="300" fill="#fbbf24" font-size="10" text-anchor="end" letter-spacing="1">◈ strict chain</text>
+    <text x="760" y="316" fill="#94a3b8" font-size="9" text-anchor="end">cannot skip steps</text>
+  </svg>
+  <p class="caption">Seven sub-patterns, one composite pattern. Each depends on the previous.</p>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════════════════ -->
+<!-- §15 · ZOE-COMPATIBLE CLASS — DECISION TREE                         -->
+<!-- ═══════════════════════════════════════════════════════════════════ -->
+<div class="diagram">
+  <h2>§15 · ZOE-Compatible Class <span class="sub">decision tree · six for six</span></h2>
+  <svg viewBox="0 0 800 640" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+      <marker id="ah-teal-d" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+        <path d="M0,0 L10,5 L0,10 z" fill="#34d399"/>
+      </marker>
+      <marker id="ah-red-d" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+        <path d="M0,0 L10,5 L0,10 z" fill="#f87171"/>
+      </marker>
+    </defs>
+
+    <!-- Q1 -->
+    <g>
+      <rect x="40" y="20" width="220" height="56" rx="10" fill="#111827" stroke="#fbbf24" stroke-width="1.5"/>
+      <text x="150" y="44" text-anchor="middle" fill="#fbbf24" font-size="11" font-weight="bold">Q1 · Same content</text>
+      <text x="150" y="62" text-anchor="middle" fill="#fbbf24" font-size="11" font-weight="bold">for every user?</text>
+    </g>
+    <path d="M260,48 L310,48" stroke="#34d399" stroke-width="2" marker-end="url(#ah-teal-d)" class="flow-fast"/>
+    <text x="285" y="42" text-anchor="middle" fill="#34d399" font-size="9">yes</text>
+    <path d="M150,76 L150,100" stroke="#f87171" stroke-width="1.5" stroke-dasharray="4 4" marker-end="url(#ah-red-d)"/>
+    <text x="160" y="92" fill="#f87171" font-size="9">no</text>
+    <rect x="40" y="100" width="220" height="40" rx="7" fill="#1e293b" stroke="#f87171" stroke-width="1.5"/>
+    <text x="150" y="117" text-anchor="middle" fill="#f87171" font-size="10">❌ Needs personalization</text>
+    <text x="150" y="131" text-anchor="middle" fill="#94a3b8" font-size="9">→ needs origin</text>
+
+    <!-- Q2 -->
+    <g>
+      <rect x="310" y="120" width="220" height="56" rx="10" fill="#111827" stroke="#fbbf24" stroke-width="1.5"/>
+      <text x="420" y="144" text-anchor="middle" fill="#fbbf24" font-size="11" font-weight="bold">Q2 · All content</text>
+      <text x="420" y="162" text-anchor="middle" fill="#fbbf24" font-size="11" font-weight="bold">static?</text>
+    </g>
+    <path d="M260,48 C290,48 310,60 310,90 L310,120" stroke="#34d399" stroke-width="2" fill="none" marker-end="url(#ah-teal-d)" class="flow-fast"/>
+    <path d="M530,148 L580,148" stroke="#34d399" stroke-width="2" marker-end="url(#ah-teal-d)" class="flow-fast"/>
+    <text x="555" y="142" text-anchor="middle" fill="#34d399" font-size="9">yes</text>
+    <path d="M420,176 L420,200" stroke="#f87171" stroke-width="1.5" stroke-dasharray="4 4" marker-end="url(#ah-red-d)"/>
+    <text x="430" y="192" fill="#f87171" font-size="9">no</text>
+    <rect x="310" y="200" width="220" height="40" rx="7" fill="#1e293b" stroke="#f87171" stroke-width="1.5"/>
+    <text x="420" y="217" text-anchor="middle" fill="#f87171" font-size="10">❌ Needs dynamic rendering</text>
+    <text x="420" y="231" text-anchor="middle" fill="#94a3b8" font-size="9">→ needs origin</text>
+
+    <!-- Q3 -->
+    <g>
+      <rect x="580" y="220" width="220" height="56" rx="10" fill="#111827" stroke="#fbbf24" stroke-width="1.5"/>
+      <text x="690" y="244" text-anchor="middle" fill="#fbbf24" font-size="11" font-weight="bold">Q3 · Cacheable?</text>
+      <text x="690" y="262" text-anchor="middle" fill="#fbbf24" font-size="11" font-weight="bold">max-age &gt; 0</text>
+    </g>
+    <path d="M580,148 C600,148 600,160 620,180 L680,220" stroke="#34d399" stroke-width="2" fill="none" marker-end="url(#ah-teal-d)" class="flow-fast"/>
+    <path d="M690,276 L690,300" stroke="#f87171" stroke-width="1.5" stroke-dasharray="4 4" marker-end="url(#ah-red-d)"/>
+    <text x="700" y="292" fill="#f87171" font-size="9">no</text>
+    <rect x="580" y="300" width="220" height="40" rx="7" fill="#1e293b" stroke="#f87171" stroke-width="1.5"/>
+    <text x="690" y="317" text-anchor="middle" fill="#f87171" font-size="10">❌ no-store → origin fetch</text>
+
+    <!-- Q4 -->
+    <g>
+      <rect x="580" y="360" width="220" height="56" rx="10" fill="#111827" stroke="#fbbf24" stroke-width="1.5"/>
+      <text x="690" y="384" text-anchor="middle" fill="#fbbf24" font-size="11" font-weight="bold">Q4 · No user uploads</text>
+      <text x="690" y="402" text-anchor="middle" fill="#fbbf24" font-size="11" font-weight="bold">/ no writes?</text>
+    </g>
+    <path d="M690,276 C700,300 700,320 700,360" stroke="#34d399" stroke-width="2" fill="none" marker-end="url(#ah-teal-d)" class="flow-fast"/>
+    <text x="710" y="320" fill="#34d399" font-size="9">yes</text>
+
+    <path d="M690,416 L690,440" stroke="#f87171" stroke-width="1.5" stroke-dasharray="4 4" marker-end="url(#ah-red-d)"/>
+    <text x="700" y="432" fill="#f87171" font-size="9">no</text>
+    <rect x="580" y="440" width="220" height="40" rx="7" fill="#1e293b" stroke="#f87171" stroke-width="1.5"/>
+    <text x="690" y="457" text-anchor="middle" fill="#f87171" font-size="10">❌ Needs storage backend</text>
+    <text x="690" y="471" text-anchor="middle" fill="#94a3b8" font-size="9">→ needs origin</text>
+
+    <!-- Q5 -->
+    <g>
+      <rect x="310" y="500" width="220" height="56" rx="10" fill="#111827" stroke="#fbbf24" stroke-width="1.5"/>
+      <text x="420" y="524" text-anchor="middle" fill="#fbbf24" font-size="11" font-weight="bold">Q5 · No real-time</text>
+      <text x="420" y="542" text-anchor="middle" fill="#fbbf24" font-size="11" font-weight="bold">sync?</text>
+    </g>
+    <path d="M690,416 C690,470 690,490 660,510 L530,520" stroke="#34d399" stroke-width="2" fill="none" marker-end="url(#ah-teal-d)" class="flow-fast"/>
+
+    <path d="M420,556 L420,580" stroke="#f87171" stroke-width="1.5" stroke-dasharray="4 4" marker-end="url(#ah-red-d)"/>
+    <rect x="310" y="580" width="220" height="40" rx="7" fill="#1e293b" stroke="#f87171" stroke-width="1.5"/>
+    <text x="420" y="597" text-anchor="middle" fill="#f87171" font-size="10">❌ Needs WebSocket server</text>
+
+    <!-- ZOE verdict -->
+    <g>
+      <rect x="40" y="480" width="240" height="90" rx="12" fill="#0f172a" stroke="#34d399" stroke-width="2.5" class="pulse"/>
+      <text x="160" y="506" text-anchor="middle" fill="#34d399" font-size="14" font-weight="bold">✅ ZOE-COMPATIBLE</text>
+      <text x="160" y="526" text-anchor="middle" fill="#34d399" font-size="11">1M req/s @ $0</text>
+      <text x="160" y="546" text-anchor="middle" fill="#94a3b8" font-size="10">svg-everywhere: 6 / 6</text>
+    </g>
+    <path d="M420,500 C380,490 300,510 280,530" stroke="#34d399" stroke-width="2" fill="none" marker-end="url(#ah-teal-d)" class="flow-fast"/>
+    <text x="360" y="510" fill="#34d399" font-size="9">yes</text>
+
+    <!-- Side note -->
+    <text x="40" y="620" fill="#94a3b8" font-size="10">ZOE is a specialized pattern for a specialized class — not a universal replacement.</text>
+  </svg>
+  <p class="caption">Six questions. svg-everywhere is on the right side of every one. Six for six.</p>
+</div>
+
+</body>
+</html>
